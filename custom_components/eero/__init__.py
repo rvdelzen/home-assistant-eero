@@ -690,15 +690,37 @@ class EeroEntity(CoordinatorEntity):
     @property
     def resource(self) -> EeroResource | None:
         """Return the state attributes."""
-        if self.resource_id:
-            for resource in self.network.resources:
-                if resource.id == self.resource_id:
-                    return resource
-        return self.network
+        network = self.network
+        if not self.resource_id:
+            return network
+        # A resource missing from a partial or timed-out refresh must not fall
+        # back to the network: per-resource attributes do not exist on it.
+        for resource in getattr(network, "resources", None) or []:
+            if resource.id == self.resource_id:
+                return resource
+        return None
+
+    @property
+    def available(self) -> bool:
+        """Return False while the network or resource is missing from the data."""
+        return (
+            super().available
+            and self.network is not None
+            and self.resource is not None
+        )
 
     @property
     def unique_id(self) -> str:
         """Return a unique ID."""
+        resource = self.resource
+        if resource is None:
+            # Same value as below, built from the ids when data is missing.
+            if not self.resource_id:
+                return f"{self.network_id}-{self.entity_description.key}"
+            return (
+                f"{self.network_id}-{self.resource_id}-"
+                f"{self.entity_description.key}"
+            )
         if self.resource.is_network:
             return f"{self.network.id}-{self.entity_description.key}"
         return f"{self.network.id}-{self.resource.id}-{self.entity_description.key}"
@@ -709,7 +731,12 @@ class EeroEntity(CoordinatorEntity):
 
         Implemented by platform classes.
         """
+        if self.resource is None:
+            return dr.DeviceInfo(
+                identifiers={(DOMAIN, self.resource_id or self.network_id)}
+            )
         name = self.resource.name
+        model = None
         if self.resource.is_network:
             model = MODEL_NETWORK
         elif self.resource.is_backup_network:
@@ -791,6 +818,8 @@ class EeroEntity(CoordinatorEntity):
     @property
     def name(self) -> str:
         """Return the name of the entity."""
+        if self.resource is None or self.network is None:
+            return f"{self.resource_id or self.network_id} {self.entity_description.name}"
         if self.resource.is_client:
             name = self.resource.name
             if self.suffix_connection_type:

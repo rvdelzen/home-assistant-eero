@@ -129,6 +129,8 @@ class EeroDeviceTrackerEntity(EeroEntity):
     @property
     def name(self) -> str | None:
         """Return the name of the entity."""
+        if self.resource is None or self.network is None:
+            return self.resource_id or self.network_id
         if self.resource.is_client and self.suffix_connection_type:
             name = self.resource.name_connection_type
         else:
@@ -140,6 +142,8 @@ class EeroDeviceTrackerEntity(EeroEntity):
     @property
     def is_connected(self) -> bool | None:
         """Return true if the device is connected to the network."""
+        if self.resource is None:
+            return False
         if self.consider_home:
             if not self.resource.connected:
                 return bool(
@@ -158,21 +162,21 @@ class EeroDeviceTrackerEntity(EeroEntity):
     @property
     def ip_address(self) -> str | None:
         """Return the primary ip address of the device."""
-        if self.resource.is_client:
+        if self.resource is not None and self.resource.is_client:
             return self.resource.ip
         return None
 
     @property
     def mac_address(self) -> str | None:
         """Return the mac address of the device."""
-        if self.resource.is_client:
+        if self.resource is not None and self.resource.is_client:
             return self.resource.mac
         return None
 
     @property
     def hostname(self) -> str | None:
         """Return hostname of the device."""
-        if self.resource.is_client:
+        if self.resource is not None and self.resource.is_client:
             return self.resource.hostname
         return None
 
