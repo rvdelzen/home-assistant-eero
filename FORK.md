@@ -8,6 +8,7 @@ of the upstream entry.
 
 | Version | Change | Upstream |
 |---|---|---|
+| 1.10.2 | `EeroEntity.resource` returns `None` instead of the network when its client, device or profile is missing from a partial or timed-out refresh, and the entity reports unavailable. Fixes `AttributeError: 'EeroNetwork' object has no attribute 'paused'` (and `ip`, `signal`, `connected`) from `is_on` and `native_value`. | — |
 | 1.10.1 | The IP table card requests service responses (`return_response`), keeps the last table when a call fails, and avoids the device-registry APIs removed in Home Assistant 2027.8–2027.10. | — |
 | 1.10.0 | IP reservation table: poll devices and reservations without creating client entities, `eero.ip_table`, `eero.reserve_ip`, `eero.release_ip`, a reservation-count sensor, a bundled Lovelace card, and one-way `eero.sync_names` from Home Assistant to eero nicknames and reservation descriptions. | — |
 | 1.9.0 | DHCP reservation services (`list`, `create`, `update`, `delete`), port-forward services (`list`, `create`, `delete`), config-entry reconfigure (switch Eero account without a new entry id) and reauthentication, and persistence of a refreshed session token back into the config entry. | — |
